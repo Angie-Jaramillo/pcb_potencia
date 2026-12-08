@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "Inversor")(type "KiCad")(uri "${KIPRJMOD}/Inversor.pretty")(options "")(descr "Huellas propias del proyecto Inversor"))
+)

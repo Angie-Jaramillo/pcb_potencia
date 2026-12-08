@@ -1,0 +1,49 @@
+(version 1)
+
+# INVERSOR PUENTE H — reglas personalizadas de DRC
+# Fabricante: JLCPCB, stackup JLC04161H-7628 (4 capas, 1,6 mm, 1 oz ext / 0,5 oz int)
+#
+# Dominios de tensión:
+#   - Lógica (GND, +5V, S1, S2, DT): lado izquierdo de los módulos UCC21520.
+#   - Potencia (+60V, ms1, ms4, GNDPWR): puente H y lado derecho de los módulos.
+#   - Lado alto flotante (VDDA, OUTA, g1, g4): sigue al nodo de salida, hasta ~72 V
+#     respecto a GNDPWR.
+#
+# Separaciones de las clases de red (ver Configuración de la placa → Clases de red):
+#   POTENCIA y LADO_ALTO usan 0,6 mm: IPC-2221B tabla 6-1, columna B2 (capa externa
+#   sin recubrimiento, < 3050 m: Medellín está a ~1500 m) para 31–100 V.
+#   El resto usa 0,2–0,3 mm (< 15 V).
+
+# --- Aislamiento lógica / potencia --------------------------------------------
+# GND y GNDPWR solo se unen por R13 (10 MΩ) y C3 (100 pF). Entre la lógica y
+# cualquier red de potencia se deja 1,5 mm para que un pico de conmutación del
+# nodo de salida no salte a las entradas del driver. R13 y C3 se excluyen porque
+# unen los dos dominios por diseño.
+(rule "Aislamiento logica-potencia"
+	(condition "A.NetClass == 'LOGICA' && (B.NetClass == 'POTENCIA' || B.NetClass == 'LADO_ALTO') && !A.memberOfFootprint('R13') && !A.memberOfFootprint('C3') && !B.memberOfFootprint('R13') && !B.memberOfFootprint('C3')")
+	(constraint clearance (min 1.5mm)))
+
+# --- Potencia ---------------------------------------------------------------
+
+# Los pads de los MOSFET y de las borneras llevan la corriente de carga: van
+# SIN alivio térmico hacia los planos (los radios del alivio se calientan).
+(rule "Potencia conexion solida"
+	(condition "A.Type == 'Pad' && (A.memberOfFootprint('Q*') || A.memberOfFootprint('J2') || A.memberOfFootprint('J3'))")
+	(constraint zone_connection solid))
+
+# Vías que transportan corriente de carga: 1,0/0,5 mm como mínimo. Una vía de
+# 0,5 mm de taladro lleva ~2 A; la corriente de cada nodo se reparte en varias.
+(rule "Vias de potencia"
+	(condition "A.Type == 'Via' && A.NetClass == 'POTENCIA'")
+	(constraint via_diameter (min 1.0mm))
+	(constraint hole_size (min 0.5mm)))
+
+# Pistas de potencia: 1,5 mm mínimo en capas externas (1 oz ≈ 4 A con 20 °C de
+# aumento, IPC-2221). Para más corriente, ensanchar o duplicar en F.Cu y B.Cu.
+(rule "Ancho pistas de potencia"
+	(condition "A.Type == 'Track' && A.NetClass == 'POTENCIA'")
+	(constraint track_width (min 1.5mm)))
+
+# --- Módulos UCC21520 -------------------------------------------------------
+# El módulo va montado sobre regletas: no se colocan componentes debajo.
+# (El courtyard de la huella cubre toda la tarjeta del módulo, 25,6 × 22,9 mm.)

@@ -1,0 +1,11 @@
+*.lck
+*-backups/
+.history/
+fp-info-cache
+*.kicad_prl
+*.bak
+*-bak
+_autosave-*
+__pycache__/
+# Los Gerbers sueltos van dentro del .zip
+hardware/fabricacion/gerbers/
