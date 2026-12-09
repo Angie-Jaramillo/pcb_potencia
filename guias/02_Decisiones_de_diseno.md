@@ -13,6 +13,8 @@ Esta guía explica por qué la PCB del inversor es como es y qué conviene mejor
 | ¿Por qué pads sin alivio térmico? | Los radios del alivio serían un cuello de botella para la corriente |
 | ¿Qué se debe mejorar? | Tiempo muerto y desacople, sin montar los 100 nF de S1 y S2 (sección 6) |
 
+> **Aviso.** Es un proyecto de estudiantes y puede tener errores. Quien use este material es responsable de verificar todo el proceso. El aviso completo está en el `README.md` y en `LICENSE.md`.
+
 ## 1. El circuito en un minuto
 
 Cuatro MOSFET IRF540N forman el puente. Cada UCC21520 maneja una rama completa, y las dos señales de control encienden diagonales opuestas:
@@ -222,6 +224,8 @@ La bobina devuelve energía al bus en cada cambio de polaridad. Con solo 4,4 µF
 
 ### 6.5 Detalles para la próxima versión
 
+- **Huella del UCC21520:** quedó más grande que el módulo real. Mida la distancia entre filas (22,5 mm en la placa) y corríjala.
+- **Borneras:** encajan bien, pero conviene una separación mayor entre bornes que 3,5 mm, por ejemplo 5,08 mm.
 - **Pistas del bootstrap de U1:** están en 0,2 mm, mientras que las de U2 tienen 0,5 y 0,6 mm. Iguálelas a 0,6 mm.
 - **Diodos:** use UF4007. El 1N4007 es lento para conmutar a varios kHz.
 - **Protección:** agregue fusible en la entrada de 60 V y protección contra polaridad inversa.

@@ -8,8 +8,15 @@ Esta guía recorre el proceso completo, desde el proyecto vacío hasta la placa 
 
 **Hay dos formas de usarla:**
 
-- **Fabricar el inversor tal como está.** Lea primero la sección 6 de la Guía 2 (mejoras pendientes) y luego vaya al paso 7.
+- **Fabricar el inversor tal como está.** Lea primero la sección 6 de la Guía 2 (mejoras pendientes), revise el apartado «Antes de pedir esta placa» y luego vaya al paso 7.
 - **Diseñar otra placa de potencia.** Siga todos los pasos y use el inversor como referencia.
+
+> **Aviso.** Es un proyecto de estudiantes y puede tener errores. Quien use este material es responsable de verificar todo el proceso. El aviso completo está en el `README.md` y en `LICENSE.md`.
+
+### Antes de pedir esta placa
+
+- **Huella del UCC21520 (U1 y U2):** quedó **más grande que el módulo real**. En la placa, las dos filas de pines están a 22,5 mm. Mida su módulo, corrija la huella `UCC21520_Modulo_UdeA`, actualice la placa, revise el ruteo, pase el DRC y genere Gerbers nuevos. El `.zip` del repositorio tiene la huella original.
+- **Borneras (J2 y J3):** encajan bien, pero lo ideal sería una separación mayor entre bornes que los 3,5 mm actuales.
 
 ## 1. Preparar el proyecto
 
@@ -122,6 +129,7 @@ Los 6 avisos del ejemplo son inofensivos: los pines 12 y 13 del UCC21520 no exis
 
 - [ ] El orden G-D-S coincide con la hoja de datos del MOSFET.
 - [ ] La polaridad de diodos, electrolíticos y conectores está en la serigrafía.
+- [ ] Midió los módulos UCC21520 y las filas de pines coinciden con la huella.
 - [ ] Imprimió la placa a escala 1:1 y probó los componentes sobre el papel.
 - [ ] Cada conector indica su tensión y hay una advertencia de alto voltaje.
 - [ ] Otra persona revisó el diseño.
@@ -185,7 +193,7 @@ Para el semestre, **pida la placa al menos 4 o 5 semanas antes** de necesitarla.
 La lista de compra está en `hardware/fabricacion/Inversor_BOM.csv`. Tenga en cuenta:
 
 - **Driver:** pida `UCC21520ADWR`. TI marca el `UCC21520ADW` como obsoleto; es el mismo integrado en otro empaque de venta.
-- **Módulo:** la huella espera el módulo adaptador de la UdeA, no el integrado suelto.
+- **Módulo:** la huella es para el módulo adaptador de la UdeA, no para el integrado suelto, y quedó más grande que el módulo real. Mídalo antes de fabricar.
 - **C5, C6, C9 y C10:** no los compre ni los monte. Aparecen en el BOM, pero la placa probada no los lleva.
 - **C1 y C2:** 47 µF, 63 V. El BOM no muestra la tensión.
 - **D1 y D2:** prefiera `UF4007` en lugar de `1N4007`. Usa la misma huella.

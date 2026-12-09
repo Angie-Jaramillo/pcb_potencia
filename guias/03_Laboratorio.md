@@ -9,6 +9,8 @@ Práctica por grupos de 3 personas para construir un inversor monofásico en pue
 - Energizar una placa de potencia por etapas y con seguridad.
 - Comparar la tensión de salida medida con la calculada.
 
+> **Aviso.** Es un proyecto de estudiantes y puede tener errores. Quien use este material es responsable de verificar todo el proceso. El aviso completo está en el `README.md` y en `LICENSE.md`.
+
 ## 1. Plan de trabajo
 
 | Sesión | Trabajo | Entregable |
@@ -22,7 +24,7 @@ Práctica por grupos de 3 personas para construir un inversor monofásico en pue
 | 6 | Control y compuertas, sin bus | Medida del tiempo muerto |
 | 7 | Bus hasta 24 V y medición con carga | Tablas e informe final |
 
-Las sesiones están pensadas para 2 o 3 horas. **Si el tiempo es corto**, el docente puede pedir las placas antes del semestre con los Gerbers del repositorio y empezar en la sesión 5.
+Las sesiones están pensadas para 2 o 3 horas. **Si el tiempo es corto**, el docente puede pedir las placas antes del semestre y empezar en la sesión 5. Primero debe corregir la huella del UCC21520, que quedó más grande que el módulo real (Guía 1, «Antes de pedir esta placa»).
 
 ## 2. Materiales por grupo
 
@@ -64,6 +66,7 @@ En la sesión 4, **dos grupos intercambian sus diseños** y revisan:
 
 - [ ] El DRC termina en cero errores y sin conexiones pendientes.
 - [ ] Ninguna pista ni zona cruza la barrera de aislamiento.
+- [ ] La huella del UCC21520 coincide con el módulo medido.
 - [ ] El orden de pines del MOSFET coincide con su hoja de datos.
 - [ ] Las zonas de una misma red en capas distintas están unidas por vías o pads.
 - [ ] La serigrafía indica tensión y polaridad en cada conector.
