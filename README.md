@@ -4,6 +4,19 @@ Material para diseñar y fabricar una PCB de potencia en KiCad. El ejemplo es un
 
 ![Inversor en puente H](guias/figuras/render_superior.png)
 
+## Aviso importante
+
+**Esta placa la diseñaron estudiantes** como proyecto del curso Electrónica de Potencia. Se comparte con fines educativos y **puede tener errores**. No es un producto certificado ni un documento oficial de la Universidad de Antioquia.
+
+Errores que ya conocemos:
+
+- **Módulos UCC21520 (U1 y U2):** la huella quedó un poco pequeña para el módulo real.
+- **Borneras (J2 y J3):** el tamaño no quedó bien ajustado.
+
+Antes de fabricar, mida sus componentes y compárelos con la placa impresa en papel a escala 1:1.
+
+**Quien use este material es responsable de verificar todo el proceso:** esquemático, huellas, medidas, cálculos, archivos de fabricación, montaje y pruebas. Los autores no responden por daños, pérdidas o lesiones derivados de su uso. La placa trabaja con hasta 60 V y 5 A: úsela con supervisión.
+
 ## Guías
 
 | Guía | PDF | Markdown |
