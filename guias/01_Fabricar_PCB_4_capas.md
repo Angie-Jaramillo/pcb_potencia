@@ -13,7 +13,6 @@ El ejemplo es un inversor en puente H hecho en el curso Electrónica de Potencia
 ### Antes de pedir esta misma placa
 
 - **Huella del UCC21520 (U1 y U2):** quedó **más grande que el módulo real**. En la placa, las dos filas de pines están a 22,5 mm. Mida su módulo y corrija la huella antes de fabricar (paso 3.5). Los Gerbers del repositorio tienen la huella original.
-- **Borneras (J2 y J3):** encajan bien, pero lo ideal sería más separación entre bornes que los 3,5 mm actuales.
 
 ## 1. Lo básico
 
@@ -120,7 +119,7 @@ Cada símbolo necesita una huella. Use *Tools → Assign Footprints* (*Herramien
 
 - Elija la huella según el componente que va a **comprar**. Un mismo valor existe en varios tamaños.
 - Compruebe la distancia entre patas en la hoja de datos o midiendo con calibrador.
-- **Mida sobre todo los módulos y borneras.** En el ejemplo, la huella del UCC21520 quedó más grande que el módulo real.
+- **Mida sobre todo los módulos.** En el ejemplo, la huella del UCC21520 quedó más grande que el módulo real.
 
 ### 3.6 Revisar con el ERC
 

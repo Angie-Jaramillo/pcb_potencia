@@ -170,8 +170,7 @@ La placa funcionó desde el primer montaje. Estos puntos salieron al revisar los
 3. **Desacople de 12 V.** Conviene poner un condensador cerámico de 10 µF y otro de 100 nF entre los pines 11 y 9 de cada driver, si el módulo no los trae.
 4. **Condensador grande en el bus.** Con carga inductiva, agregue uno de al menos 470 µF, 100 V, cerca de J2.
 5. **Huella del UCC21520.** Quedó más grande que el módulo real. Mida el módulo y corrija la huella.
-6. **Borneras.** Encajan bien, pero conviene más separación entre bornes, por ejemplo 5,08 mm.
-7. **Otros detalles:** pistas del condensador de arranque de U1 de 0,6 mm (hoy de 0,2 mm), diodos UF4007 en lugar de 1N4007, fusible en la entrada y puntos de prueba.
+6. **Otros detalles:** pistas del condensador de arranque de U1 de 0,6 mm (hoy de 0,2 mm), diodos UF4007 en lugar de 1N4007, fusible en la entrada y puntos de prueba.
 
 ## 7. Por qué funcionó a la primera
 
