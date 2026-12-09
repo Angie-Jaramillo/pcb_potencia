@@ -51,3 +51,7 @@ uv run --no-project --with markdown --with weasyprint --with ziamath \
 ## Créditos
 
 Proyecto del curso Electrónica de Potencia, Universidad de Antioquia, 2026. Grupo: Angie Paola Jaramillo Ortega, Mario Estrada y Pedro Lopez.
+
+## Licencia
+
+Hardware: CERN-OHL-P-2.0. Guías y diapositivas: CC BY 4.0. Código: MIT. Vea [LICENSE.md](LICENSE.md), que incluye el aviso de responsabilidad.
