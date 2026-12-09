@@ -11,7 +11,6 @@ Material para diseñar y fabricar una PCB de potencia en KiCad. El ejemplo es un
 Lo que ya conocemos:
 
 - **Módulos UCC21520 (U1 y U2), error de medida:** la huella quedó más grande que el módulo real. En la placa, las dos filas de pines están a 22,5 mm. Mida su módulo y ajuste la huella antes de fabricar.
-- **Borneras (J2 y J3), por mejorar:** encajan bien, pero lo ideal sería una separación mayor entre bornes. La actual es de 3,5 mm.
 
 Antes de fabricar, mida sus componentes y compárelos con la placa impresa en papel a escala 1:1.
 
