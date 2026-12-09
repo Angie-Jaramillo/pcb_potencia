@@ -8,10 +8,10 @@ Material para diseñar y fabricar una PCB de potencia en KiCad. El ejemplo es un
 
 **Esta placa la diseñaron estudiantes** como proyecto del curso Electrónica de Potencia. Se comparte con fines educativos y **puede tener errores**. No es un producto certificado ni un documento oficial de la Universidad de Antioquia.
 
-Errores que ya conocemos:
+Lo que ya conocemos:
 
-- **Módulos UCC21520 (U1 y U2):** la huella quedó un poco pequeña para el módulo real.
-- **Borneras (J2 y J3):** el tamaño no quedó bien ajustado.
+- **Módulos UCC21520 (U1 y U2), error de medida:** la huella quedó más grande que el módulo real. En la placa, las dos filas de pines están a 22,5 mm. Mida su módulo y ajuste la huella antes de fabricar.
+- **Borneras (J2 y J3), por mejorar:** encajan bien, pero lo ideal sería una separación mayor entre bornes. La actual es de 3,5 mm.
 
 Antes de fabricar, mida sus componentes y compárelos con la placa impresa en papel a escala 1:1.
 
