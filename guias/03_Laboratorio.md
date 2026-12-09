@@ -174,7 +174,7 @@ La carga de 47 Ω disipa unos 5 W a 24 V. **No la use a 60 V**: serían 31 W.
 
 1. ¿Por qué la salida medida es un poco menor que la calculada? Nombre al menos dos causas.
 2. ¿Qué pasaría en la placa si el tiempo muerto fuera cero?
-3. Explique por qué `GNDPWR` es un plano y no una unión en estrella.
+3. ¿Por qué `GND` y `GNDPWR` no se unen en la placa?
 4. ¿Qué camino recorre la corriente cuando conducen Q1 y Q4? Dibújelo sobre las capas de la placa.
 5. ¿Qué cambiaría en el diseño para manejar 10 A?
 

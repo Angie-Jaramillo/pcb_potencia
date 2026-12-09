@@ -7,7 +7,6 @@ Esta guía explica por qué la PCB del inversor es como es y qué conviene mejor
 | Pregunta | Respuesta corta |
 |---|---|
 | ¿Por qué polígonos y no pistas? | La pista que pide la corriente es más ancha que el pad y no cabe entre los pines del TO-220 |
-| ¿Por qué no una unión de tierras en estrella? | En conmutación rápida, un plano tiene mucha menos inductancia que varias ramas hacia un punto |
 | ¿Por qué no se unen GND y GNDPWR? | El driver es aislado: ninguna corriente necesita cruzar de una tierra a la otra |
 | ¿Por qué 4 capas? | Permiten planos completos de tierra y alimentación sin cortar el ruteo |
 | ¿Por qué pads sin alivio térmico? | Los radios del alivio serían un cuello de botella para la corriente |
@@ -73,7 +72,7 @@ El tramo más angosto de `ms1` y `ms4` fuera de los pads mide unos 3,7 mm. A 5 A
 
 Los polígonos de `ms1` y `ms4` conmutan 60 V. Más área significa más acople capacitivo y más ruido. Deben ser tan anchos como pida la corriente, no más. Los de `+60V` y `GNDPWR` son estables y sí conviene que sean grandes.
 
-## 3. Las tierras: un plano, no una estrella
+## 3. Las tierras
 
 La placa recibe tres alimentaciones (5 V, 12 V y 60 V) y tiene dos tierras: `GND` para la lógica y `GNDPWR` para la potencia.
 
@@ -81,23 +80,9 @@ La placa recibe tres alimentaciones (5 V, 12 V y 60 V) y tiene dos tierras: `GND
 
 *Figura 3. Los retornos de 12 V y 60 V comparten plano. La lógica queda aparte.*
 
-### 3.1 Por qué GNDPWR no se une en estrella
+### 3.1 12 V y 60 V comparten GNDPWR
 
-Una recomendación común es llevar los retornos de potencia por caminos separados hasta un solo punto. Aquí se usó un plano continuo, por cuatro razones:
-
-**1. La salida no tiene tierra.** La carga se conecta entre OUT A y OUT B, y las dos conmutan. Los retornos que llegan a `GNDPWR` son las fuentes de Q2 y Q4, los condensadores C3 y C4, los drivers y las fuentes de 12 V y 60 V.
-
-**2. A esta velocidad manda la inductancia, no la resistencia.** Una rama de 30 mm sin plano debajo tiene cerca de 30 nH (1 nH por mm, valor aproximado). Al conmutar 5 A en 50 ns aparece:
-
-$$V = L \cdot \frac{di}{dt} = 30\,nH \cdot \frac{5\,A}{50\,ns} = 3\,V$$
-
-Son 3 V entre dos puntos que deberían estar a 0 V. El umbral del IRF540N es de 2 a 4 V, así que ese ruido en el lazo de compuerta puede encender un MOSFET que debía estar apagado. En un plano ancho, la inductancia es mucho menor.
-
-**3. La estrella agranda el lazo de conmutación.** El pulso rápido debe ir del condensador del bus a los MOSFET y volver por el camino más corto. La estrella lo obliga a pasar por el punto común. Un lazo mayor produce más picos y más ruido.
-
-**4. El driver necesita la misma referencia que el MOSFET.** VSSB debe estar al potencial de la fuente de Q2 y Q4. El plano los une con baja impedancia. Esa es también la razón para que las fuentes de 12 V y 60 V compartan `GNDPWR`.
-
-> **¿Cuándo sí sirve la estrella?** En circuitos de baja frecuencia y señal pequeña, como audio o medición, donde importa la caída por resistencia. También es útil para cablear varios equipos a una fuente, fuera de la placa.
+El driver aplica 12 V entre la compuerta y la fuente de los MOSFET bajos. Por eso su referencia (VSSB) es la fuente de Q2 y Q4, es decir, `GNDPWR`. Las fuentes de 12 V y 60 V retornan por ese mismo plano.
 
 ### 3.2 GND no se une a GNDPWR
 
