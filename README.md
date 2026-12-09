@@ -2,7 +2,7 @@
 
 Material para diseñar y fabricar una PCB de potencia en KiCad. El ejemplo es un inversor monofásico en puente H (60 V, 5 A) del curso Electrónica de Potencia de la Universidad de Antioquia.
 
-![Inversor en puente H](guias/figuras/render_superior.png)
+![Inversor en puente H](guias/figuras/render_perspectiva.png)
 
 ## Guías
 
