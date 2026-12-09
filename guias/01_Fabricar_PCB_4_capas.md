@@ -323,7 +323,50 @@ Suelde de lo más bajo a lo más alto:
 
 > Las zonas de cobre grandes absorben mucho calor y cuesta soldar en ellas. Use un cautín de 60 W o más y punta ancha.
 
-## 11. Paso 9: encender por primera vez
+## 11. Paso 9: conectar la placa
+
+![Diagrama de conexiones](figuras/conexiones.svg)
+
+*Figura 6. Cómo se conecta todo. A la izquierda el control, arriba las fuentes y a la derecha la salida al transformador.*
+
+### 11.1 Los conectores de la placa
+
+| Conector | Pin | Qué va | Viene de |
+|---|---|---|---|
+| **J4** (lógica) | 1 | `GND` | GND del Pico (pin 23) |
+| | 2 | `+5V` | VBUS del Pico (pin 40) |
+| | 3 | `S1` | GPIO16 del Pico (pin 21) |
+| | 4 | `S2` | GPIO17 del Pico (pin 22) |
+| **J1** (drivers) | 1 | `GNDPWR` | Negativo de la fuente de 12 V |
+| | 2 | `+12V` | Positivo de la fuente de 12 V |
+| **J2** (bus) | 1 | `GNDPWR` | Negativo de la fuente de 60 V |
+| | 2 | `+60V` | Positivo de la fuente de 60 V |
+| **J3** (salida) | 1 | OUT A (`ms1`) | Va al transformador |
+| | 2 | OUT B (`ms4`) | Va al transformador |
+
+El Pico se alimenta por el cable USB del computador y le pasa esos 5 V a la placa por VBUS. El programa está en `firmware/Modulacion.c`.
+
+> **Revise el pin 1** de cada conector en la serigrafía antes de conectar. Si invierte J1 o J2, puede dañar los drivers o los transistores.
+
+### 11.2 La alimentación
+
+La placa necesita tres fuentes:
+
+| Fuente | Voltaje | Corriente | Para qué |
+|---|---|---|---|
+| USB del computador | 5 V | Menos de 50 mA | Lado lógico de los drivers |
+| Fuente de 12 V | 12 V DC | 200 mA basta | Encender los transistores |
+| Fuente del bus | 0 a 60 V DC, ajustable | Hasta 5 A | La potencia que sale por J3 |
+
+**Las fuentes de 12 V y del bus deben ser aisladas.** Una fuente aislada es la que tiene su salida separada de la tierra del enchufe: entre su negativo y el pin de tierra del tomacorriente no hay conexión. Las fuentes de laboratorio suelen serlo; la mayoría tiene un borne verde de tierra aparte, que **no** se une al negativo.
+
+¿Por qué importa? El computador y el osciloscopio están conectados a la tierra del enchufe. Si el negativo de una fuente también lo está, `GND` y `GNDPWR` quedan unidas por fuera de la placa y se pierde la separación que explica la Guía 2.
+
+Para comprobar que una fuente es aislada: con ella **desconectada** del enchufe, mida con el multímetro en ohmios entre su borne negativo y el pin redondo de tierra de su enchufe. Debe marcar circuito abierto.
+
+Además, las dos fuentes deben tener **límite de corriente**, para que un error no queme la placa.
+
+## 12. Paso 10: encender por primera vez
 
 > **Seguridad.** 60 V DC con varios amperios pueden causar choques y quemaduras. Use gafas, trabaje acompañado y descargue los condensadores antes de tocar la placa.
 
@@ -346,6 +389,45 @@ Para apagar, siga el orden inverso: primero el bus, luego 12 V y por último 5 V
 | No hay señal en ninguna compuerta | Que lleguen 5 V y 12 V, y que S1 y S2 no estén altas al mismo tiempo |
 | No hay señal en las compuertas altas | El MOSFET bajo de esa rama debe encender primero para cargar el condensador de arranque |
 | Un MOSFET se calienta más que los otros | El disipador, o que su compuerta reciba bien la señal |
+
+## 13. Paso 11: prueba con transformador (12 V a 110 V)
+
+Con un transformador de 110 V a 12 V conectado **al revés**, el inversor puede alimentar aparatos de 110 V AC: los 12 V entran por el lado de baja y salen unos 110 V por el lado de alta.
+
+> **Peligro.** El lado de 110 V es tan peligroso como un tomacorriente. No lo toque con la placa encendida, use cables con aislamiento y conecte la carga **antes** de encender.
+
+### 13.1 Cuánto voltaje poner en el bus
+
+El inversor no entrega todo el voltaje del bus. Con el programa del repositorio (índice de modulación 0,9), la parte de 60 Hz de la salida es aproximadamente:
+
+$$V_{salida} \approx \frac{0.9 \cdot V_{bus}}{\sqrt{2}} \approx 0.64 \cdot V_{bus}$$
+
+| Voltaje del bus | Salida (lado de 12 V) | Lado de 110 V, aproximado |
+|---|---|---|
+| 10 V | 6,4 V | 58 V |
+| 15 V | 9,5 V | 87 V |
+| **19 V** | **12 V** | **110 V** |
+| 60 V | 38 V | **350 V: destruye la carga** |
+
+> **No ponga el bus a 60 V con el transformador.** Para obtener 110 V basta con unos 19 V. Con 60 V, el lado de alta llega a unos 350 V.
+
+La tabla supone un transformador de relación exacta 110:12. Los transformadores reales dan un poco más sin carga, así que suba el bus de a poco y mida.
+
+### 13.2 Pasos
+
+1. **Sin transformador.** Conecte una resistencia de carga en J3 y encienda como en el paso 10, con el bus en 10 V. Revise que la corriente de la fuente sea estable y que ningún transistor se caliente.
+2. **Conecte el transformador** por el lado de 12 V, sin nada en el lado de 110 V. Bus en 5 V. Mida los dos lados y divida: esa es la relación real de su transformador.
+3. **Conecte la carga** de 110 V. Empiece con algo pequeño, como un bombillo incandescente de 25 W.
+4. **Suba el bus despacio** hasta que el lado de alta marque 110 V. Anote el voltaje del bus, la corriente de la fuente y la temperatura de los transistores.
+
+> **Mida con el multímetro, no con el osciloscopio,** entre OUT A y OUT B y en el lado de 110 V. La pinza negra del osciloscopio va a la tierra del enchufe y haría un cortocircuito. Para ver la forma de onda se necesita una punta diferencial.
+
+### 13.3 Cuánta carga aguanta
+
+Por el lado de 12 V pasa mucha más corriente que por el de 110 V. Por ejemplo, un bombillo de 25 W pide unos 0,23 A a 110 V, pero **unos 2,1 A** a 12 V, más las pérdidas del transformador.
+
+- La placa aguanta hasta 5 A: no pase de unos **50 W** en el lado de 110 V.
+- El transformador también tiene un límite: su potencia en VA, que viene en la etiqueta. No la supere.
 
 ## Fuentes
 
