@@ -1,6 +1,6 @@
 # PCB de potencia de 4 capas: guía para el curso
 
-Material para diseñar y fabricar una PCB de potencia en KiCad. El ejemplo es un inversor monofásico en puente H (60 V, 5 A) del curso Electrónica de Potencia de la Universidad de Antioquia.
+Material para aprender a diseñar y fabricar una PCB de potencia en KiCad, pensado para quien nunca ha hecho una. El ejemplo es un inversor monofásico en puente H (60 V, 5 A) del curso Electrónica de Potencia de la Universidad de Antioquia.
 
 ![Inversor en puente H](guias/figuras/render_superior.png)
 
@@ -20,9 +20,8 @@ Antes de fabricar, mida sus componentes y compárelos con la placa impresa en pa
 
 | Guía | PDF | Markdown |
 |---|---|---|
-| 1. De KiCad a la fábrica | [PDF](guias/pdf/01_Fabricar_PCB_4_capas.pdf) | [MD](guias/01_Fabricar_PCB_4_capas.md) |
-| 2. Decisiones de diseño del puente H | [PDF](guias/pdf/02_Decisiones_de_diseno.pdf) | [MD](guias/02_Decisiones_de_diseno.md) |
-| 3. Laboratorio: diseñar, armar y probar | [PDF](guias/pdf/03_Laboratorio.pdf) | [MD](guias/03_Laboratorio.md) |
+| 1. Cómo hacer una PCB de 4 capas en KiCad y mandarla a fabricar | [PDF](guias/pdf/01_Fabricar_PCB_4_capas.pdf) | [MD](guias/01_Fabricar_PCB_4_capas.md) |
+| 2. Por qué la placa del inversor es así | [PDF](guias/pdf/02_Decisiones_de_diseno.pdf) | [MD](guias/02_Decisiones_de_diseno.md) |
 
 Para presentar el proyecto en clase: [diapositivas en PDF](presentacion/PCB_de_potencia_4_capas.pdf).
 

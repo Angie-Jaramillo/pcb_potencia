@@ -1,247 +1,352 @@
-# Guía 1. De KiCad a la fábrica: una PCB de potencia de 4 capas
+# Guía 1. Cómo hacer una PCB de 4 capas en KiCad y mandarla a fabricar
 
-Esta guía recorre el proceso completo, desde el proyecto vacío hasta la placa probada en el laboratorio. El ejemplo es un inversor monofásico en puente H diseñado en el curso Electrónica de Potencia de la Universidad de Antioquia. La [Guía 2](02_Decisiones_de_diseno.md) explica por qué la placa es como es.
+Esta guía es para quien **nunca ha diseñado una PCB**. Explica cada palabra nueva y va paso a paso, desde abrir KiCad hasta recibir la placa y encenderla por primera vez.
 
-![Cara superior del inversor](figuras/render_superior.png)
+El ejemplo es un inversor en puente H hecho en el curso Electrónica de Potencia de la Universidad de Antioquia. Todos sus archivos están en el repositorio, así que puede abrirlos y comparar en cada paso. La [Guía 2](02_Decisiones_de_diseno.md) explica por qué la placa quedó así.
 
-*Figura 1. Placa de ejemplo: 92 × 78 mm, 4 capas, bus de 60 V y 5 A.*
+![Placa del inversor](figuras/render_superior.png)
 
-**Hay dos formas de usarla:**
-
-- **Fabricar el inversor tal como está.** Lea primero la sección 6 de la Guía 2 (mejoras pendientes), revise el apartado «Antes de pedir esta placa» y luego vaya al paso 7.
-- **Diseñar otra placa de potencia.** Siga todos los pasos y use el inversor como referencia.
+*Figura 1. La placa del ejemplo, vista desde arriba en KiCad.*
 
 > **Aviso.** Es un proyecto de estudiantes y puede tener errores. Quien use este material es responsable de verificar todo el proceso. El aviso completo está en el `README.md` y en `LICENSE.md`.
 
-### Antes de pedir esta placa
+### Antes de pedir esta misma placa
 
-- **Huella del UCC21520 (U1 y U2):** quedó **más grande que el módulo real**. En la placa, las dos filas de pines están a 22,5 mm. Mida su módulo, corrija la huella `UCC21520_Modulo_UdeA`, actualice la placa, revise el ruteo, pase el DRC y genere Gerbers nuevos. El `.zip` del repositorio tiene la huella original.
-- **Borneras (J2 y J3):** encajan bien, pero lo ideal sería una separación mayor entre bornes que los 3,5 mm actuales.
+- **Huella del UCC21520 (U1 y U2):** quedó **más grande que el módulo real**. En la placa, las dos filas de pines están a 22,5 mm. Mida su módulo y corrija la huella antes de fabricar (paso 3.5). Los Gerbers del repositorio tienen la huella original.
+- **Borneras (J2 y J3):** encajan bien, pero lo ideal sería más separación entre bornes que los 3,5 mm actuales.
 
-## 1. Preparar el proyecto
+## 1. Lo básico
 
-1. Instale **KiCad 10** o posterior. Las versiones anteriores no abren estos archivos.
-2. Descargue el repositorio y abra `hardware/Inversor.kicad_pro`. Abra siempre el proyecto, no los archivos sueltos: las clases de red y las huellas propias dependen de él.
-3. Para una placa nueva, use *File → New Project* y guarde en la misma carpeta las huellas propias (`.pretty`) y los modelos 3D. Use rutas con `${KIPRJMOD}` para que el proyecto abra en cualquier computador.
+### 1.1 ¿Qué es una PCB?
 
-## 2. Dibujar el esquemático
+Una PCB (*printed circuit board*, placa de circuito impreso) es una lámina de fibra de vidrio con caminos de cobre. Esos caminos reemplazan los cables de un protoboard: unen las patas de los componentes, que se sueldan sobre la placa.
+
+![Partes de una PCB](figuras/partes_pcb.svg)
+
+*Figura 2. Las partes de una PCB que va a ver en KiCad.*
+
+### 1.2 Vocabulario
+
+| Palabra | Qué significa |
+|---|---|
+| **Esquemático** | El dibujo del circuito con símbolos, como en clase |
+| **Símbolo** | La representación de un componente en el esquemático |
+| **Huella** (*footprint*) | El dibujo de un componente en la placa: dónde van sus pads y cuánto espacio ocupa |
+| **Red** (*net*) | Todos los puntos que deben quedar conectados entre sí, por ejemplo «GND» |
+| **Pad** | Zona de cobre donde se suelda una pata |
+| **Pista** | Camino de cobre que une dos pads |
+| **Vía** | Agujero con cobre que pasa una conexión de una capa a otra |
+| **Zona o polígono** | Área de cobre grande; sirve para tierras y corrientes altas |
+| **Plano** | Una zona que cubre casi toda una capa |
+| **Capa** | Cada lámina de cobre. Esta placa tiene 4: dos por fuera y dos por dentro |
+| **Serigrafía** | Letras y dibujos blancos impresos sobre la placa |
+| **Máscara** | La pintura verde que cubre el cobre y deja libres solo los pads |
+| **ERC y DRC** | Revisiones automáticas de KiCad: el ERC revisa el esquemático y el DRC la placa |
+| **Gerbers** | Los archivos que se le envían a la fábrica |
+
+### 1.3 Qué necesita
+
+- **KiCad 10** o posterior, gratis en kicad.org. Las versiones anteriores no abren estos archivos.
+- El repositorio descargado: en GitHub, botón verde *Code → Download ZIP*.
+- Las hojas de datos (*datasheets*) de sus componentes, y si puede, los componentes en la mano para medirlos.
+
+> **Sobre los menús.** Esta guía escribe los menús en inglés, con el nombre en español entre paréntesis. Si su KiCad está en español, busque el nombre parecido.
+
+## 2. Conozca KiCad con el ejemplo
+
+Antes de diseñar, abra el ejemplo y mírelo. Así aprende dónde está cada cosa.
+
+1. Abra KiCad. Aparece el **gestor de proyectos**, una ventana pequeña con iconos.
+2. Use *File → Open Project* (*Archivo → Abrir proyecto*) y elija `hardware/Inversor.kicad_pro`.
+3. Haga doble clic en `Inversor.kicad_sch`. Se abre el **editor de esquemáticos**.
+4. Vuelva al gestor y haga doble clic en `Inversor.kicad_pcb`. Se abre el **editor de PCB**.
+5. En el editor de PCB, presione **Alt+3**. Se abre el **visor 3D**, que muestra cómo quedará la placa.
+
+Para moverse en el esquemático y en la placa:
+
+| Acción | Cómo |
+|---|---|
+| Acercar o alejar | Rueda del ratón |
+| Desplazarse | Mantener presionada la rueda y arrastrar |
+| Ver todo | Tecla **Home** |
+| Mostrar u ocultar una capa | Panel *Appearance* (*Apariencia*), a la derecha |
+
+**Pruebe esto:** en el panel de capas, deje visible solo `F.Cu` y luego solo `B.Cu`. Verá el cobre de cada cara por separado.
+
+### Archivos de un proyecto
+
+| Archivo | Qué es |
+|---|---|
+| `.kicad_pro` | El proyecto. Siempre se abre este |
+| `.kicad_sch` | El esquemático |
+| `.kicad_pcb` | La placa |
+| `.pretty` | Carpeta con huellas propias |
+| `.kicad_dru` | Reglas especiales de la placa |
+
+## 3. Paso 1: el esquemático
 
 ![Esquemático del inversor](figuras/esquematico.png)
 
-*Figura 2. Esquemático del inversor.*
+*Figura 3. Esquemático del inversor.*
 
-1. Separe el circuito en bloques: conectores, drivers y puente H.
-2. Dé un **nombre a cada red importante** (`+60V`, `ms1`, `g1`). Las reglas de la placa se asignan por nombre de red.
-3. Use **símbolos de tierra distintos** para tierras distintas. Aquí son `GND` (lógica) y `GNDPWR` (potencia). Si usa el mismo símbolo, KiCad las une.
-4. Asigne las huellas con *Tools → Assign Footprints*. Mida los componentes que ya tiene, sobre todo borneras, condensadores y módulos.
-5. Ejecute *Inspect → Electrical Rules Checker* (ERC) y explique cada aviso antes de seguir.
+### 3.1 Crear el proyecto
 
-> **En el ejemplo** el ERC muestra 4 errores «Input Power pin not driven» y 2 avisos «ground pin not ground». Todos están en VDDA y VSSA, la alimentación flotante del lado alto. Son esperados: ese lado se alimenta del condensador de bootstrap y su referencia es el nodo de salida, no una tierra.
+Use *File → New Project* (*Archivo → Nuevo proyecto*) y guárdelo en una carpeta propia. KiCad crea el esquemático y la placa vacíos.
 
-## 3. Configurar la placa antes de ubicar componentes
+### 3.2 Colocar componentes
 
-Todo está en *File → Board Setup*. Hacerlo al principio evita rehacer el ruteo.
-
-### 3.1 Capas (Physical Stackup)
-
-Elija 4 capas de cobre y copie los espesores del fabricante. El ejemplo usa el apilado **JLC04161H-7628** de JLCPCB.
-
-![Apilado de la placa](figuras/stackup.svg)
-
-*Figura 3. Apilado y función de cada capa.*
-
-### 3.2 Restricciones (Constraints)
-
-El ejemplo se mantiene lejos de los límites del fabricante:
-
-| Parámetro | Valor en el ejemplo |
+| Tecla | Acción |
 |---|---|
-| Pista mínima | 0,2 mm |
-| Separación mínima | 0,2 mm |
-| Vía mínima (diámetro / taladro) | 0,6 / 0,3 mm |
-| Cobre al borde de la placa | 0,5 mm |
+| **A** | Agregar un símbolo: escriba el nombre, por ejemplo `R`, `C` o `IRF540N` |
+| **P** | Agregar alimentación o tierra: `GND`, `+5V`, `+12V` |
+| **W** | Dibujar un cable |
+| **L** | Poner una etiqueta: dos cables con la misma etiqueta quedan conectados |
+| **R** | Girar el componente seleccionado |
+| **E** | Editar el valor, por ejemplo `10k` |
 
-### 3.3 Clases de red (Net Classes)
+Ordene el dibujo por bloques, como en el ejemplo: conectores, drivers y puente H.
 
-| Clase | Redes | Pista | Separación | Vía |
-|---|---|---|---|---|
-| POTENCIA | `+60V`, `ms1`, `ms4`, `GNDPWR` | 3,0 mm | 0,6 mm | 1,5 / 1,0 mm |
-| LADO_ALTO | VDDA, OUTA, `g1`, `g4` | 0,5 mm | 0,6 mm | 0,8 / 0,4 mm |
-| COMPUERTA | OUTB, `g2`, `g3` | 0,5 mm | 0,3 mm | 0,8 / 0,4 mm |
-| ALIMENTACION | `+12V`, `+5V`, ánodos del bootstrap | 0,6 mm | 0,3 mm | 0,8 / 0,4 mm |
-| LOGICA | `GND`, `S1`, `S2`, DT | 0,3 mm | 0,25 mm | 0,6 / 0,3 mm |
+### 3.3 Una regla importante: dos tierras
 
-El ancho de pista de una clase es el valor **inicial** al rutear, no un mínimo. Para exigirlo hace falta una regla personalizada.
+En un circuito de potencia, la tierra del control y la de potencia no deben ser la misma red. Use **dos símbolos distintos**, como en el ejemplo: `GND` para la lógica y `GNDPWR` para la potencia. Si usa el mismo símbolo en los dos lados, KiCad los une sin avisar.
 
-### 3.4 Reglas personalizadas (Custom Rules)
+### 3.4 Numerar los componentes
 
-El archivo `Inversor.kicad_dru` agrega lo que las clases no expresan. Por ejemplo, 1,5 mm entre lógica y potencia:
+Use *Tools → Annotate Schematic* (*Herramientas → Anotar esquemático*). Cada componente recibe su nombre: R1, R2, C1…
 
-```
-(rule "Aislamiento logica-potencia"
-  (condition "A.NetClass == 'LOGICA' &&
-    (B.NetClass == 'POTENCIA' || B.NetClass == 'LADO_ALTO')")
-  (constraint clearance (min 1.5mm)))
-```
+### 3.5 Elegir las huellas
 
-## 4. Ubicar los componentes
+Cada símbolo necesita una huella. Use *Tools → Assign Footprints* (*Herramientas → Asignar huellas*).
 
-Pase el esquemático a la placa con *Tools → Update PCB from Schematic* (F8) y ubique en este orden:
+- Elija la huella según el componente que va a **comprar**. Un mismo valor existe en varios tamaños.
+- Compruebe la distancia entre patas en la hoja de datos o midiendo con calibrador.
+- **Mida sobre todo los módulos y borneras.** En el ejemplo, la huella del UCC21520 quedó más grande que el módulo real.
 
-1. **Contorno y agujeros de montaje.** Dibuje el borde en `Edge.Cuts`. Con menos de 100 × 100 mm suele aplicar la tarifa económica.
-2. **Conectores**, en los bordes y con la entrada de cable hacia afuera.
-3. **Barrera de aislamiento.** Trace una línea imaginaria: lógica a un lado, potencia al otro. Solo los drivers aislados la cruzan.
-4. **MOSFET y condensadores del bus**, lo más juntos posible y con espacio para los disipadores.
-5. **Drivers y red de compuerta**, cerca de los MOSFET.
-6. **Condensadores de desacople**, pegados al pin que alimentan.
+### 3.6 Revisar con el ERC
 
-Revise el resultado en el visor 3D (Alt+3) antes de rutear. Mover un MOSFET ahora toma segundos.
+Use *Inspect → Electrical Rules Checker* (*Inspeccionar → Comprobador de reglas eléctricas*) y presione *Run ERC*.
 
-## 5. Rutear
+- **Error:** algo está mal conectado. Corríjalo.
+- **Aviso:** puede ser normal, pero entienda por qué aparece.
+
+**Ya quedó** cuando cada error y cada aviso está corregido o tiene una explicación clara. En el ejemplo quedan 4 errores y 2 avisos esperados: todos son de la alimentación del lado alto del driver, que flota con la salida en lugar de ir a tierra.
+
+## 4. Paso 2: configurar la placa
+
+Antes de poner componentes en la placa, se le dice a KiCad cuántas capas tiene y qué distancias debe respetar. Así le avisa de cada error mientras dibuja.
+
+### 4.1 Lo más fácil: copiar la configuración del ejemplo
+
+1. Abra su placa en el editor de PCB.
+2. Vaya a *File → Board Setup* (*Archivo → Configuración de la placa*).
+3. Presione *Import Settings from Another Board* (*Importar configuración de otra placa*) y elija `Inversor.kicad_pcb`.
+4. Marque todas las opciones y acepte.
+5. Copie también el archivo `Inversor.kicad_dru` en su carpeta, con el nombre de su proyecto. Por ejemplo, `MiPlaca.kicad_dru`.
+
+Con eso quedan las 4 capas, las distancias y los anchos de pista del ejemplo.
+
+### 4.2 Qué fue lo que copió
+
+**Las capas.** La placa tiene 4 capas de cobre:
+
+![Capas de la placa](figuras/stackup.svg)
+
+*Figura 4. Las cuatro capas de cobre y el material entre ellas.*
+
+**Las clases de red.** Son grupos de redes con las mismas reglas. Las redes de potencia llevan pistas anchas y más separación porque tienen 60 V y varios amperios:
+
+| Clase | Ejemplos | Ancho de pista | Separación |
+|---|---|---|---|
+| POTENCIA | `+60V`, `GNDPWR`, salidas | 3 mm | 0,6 mm |
+| LADO_ALTO | Compuertas altas | 0,5 mm | 0,6 mm |
+| COMPUERTA | Compuertas bajas | 0,5 mm | 0,3 mm |
+| ALIMENTACION | `+12V`, `+5V` | 0,6 mm | 0,3 mm |
+| LOGICA | `GND`, `S1`, `S2` | 0,3 mm | 0,25 mm |
+
+Se ven en *Board Setup → Net Classes* (*Configuración de la placa → Clases de red*).
+
+**Las reglas especiales.** El archivo `.kicad_dru` agrega reglas que las clases no cubren. La principal pide 1,5 mm entre la lógica y la potencia.
+
+## 5. Paso 3: pasar a la placa y ubicar componentes
+
+### 5.1 Traer los componentes
+
+En el editor de PCB presione **F8** (*Tools → Update PCB from Schematic*, *Herramientas → Actualizar PCB desde el esquemático*). Los componentes aparecen amontonados, unidos por líneas delgadas. Esas líneas no son cobre: solo indican qué falta conectar.
+
+### 5.2 Dibujar el borde
+
+1. Elija la capa `Edge.Cuts` en el panel de capas.
+2. Dibuje un rectángulo con la herramienta de rectángulos.
+3. Agregue agujeros de montaje en las esquinas: huella `MountingHole_3.2mm_M3`.
+
+Las placas de menos de 100 × 100 mm suelen ser más baratas. El ejemplo mide 92 × 78 mm.
+
+### 5.3 Ubicar los componentes
+
+Mueva cada componente con **M** y gírelo con **R**. Siga este orden:
+
+1. **Conectores**, en los bordes, con la entrada del cable hacia afuera.
+2. **Separación entre lógica y potencia.** Decida qué lado es lógica y cuál es potencia. Solo los drivers aislados quedan sobre la línea que los divide.
+3. **MOSFET y condensadores grandes**, juntos y con espacio para disipadores.
+4. **Drivers y resistencias de compuerta**, cerca de los MOSFET.
+5. **Condensadores pequeños de desacople**, pegados al pin que alimentan.
+
+Presione **Alt+3** para ver el resultado en 3D. Mover algo ahora toma segundos; después de rutear, toma horas.
+
+## 6. Paso 4: rutear (dibujar el cobre)
 
 ![Las cuatro capas de cobre](figuras/capas.png)
 
-*Figura 4. Las cuatro capas de cobre, vistas desde arriba.*
+*Figura 5. El cobre de las cuatro capas del ejemplo.*
 
-1. **Primero la potencia, con zonas.** Use *Place → Draw Filled Zones* (Ctrl+Shift+Z), elija red y capa, y dibuje el polígono.
-2. **Prioridades.** Cuando dos zonas se traslapan, gana la de prioridad más alta. Los polígonos de salida tienen prioridad 1 a 5 y el plano de tierra, 0.
-3. **Conexión a los pads.** En las redes de potencia use *Pad connections: Solid*.
-4. **Compuertas**, cortas y de 0,5 mm.
-5. **Lógica**, al final y sin cruzar la barrera.
-6. **Vías de cosido**, para unir los planos de tierra de las distintas capas.
-7. Presione **B** para rellenar las zonas. Repítalo después de cada cambio.
+### 6.1 Herramientas
 
-> **Error frecuente:** dos zonas de la misma red en capas distintas **no** quedan unidas por tener el mismo nombre. Hace falta una vía o un pad pasante. En una versión anterior de esta placa, la salida OUT A quedó desconectada por eso, y se corrigió con 3 vías de 1,5 / 1,0 mm.
+| Tecla | Acción |
+|---|---|
+| **X** | Dibujar una pista: clic en un pad, clic en el otro |
+| **V** | Mientras dibuja una pista, poner una vía y seguir en la otra cara |
+| **Ctrl+Shift+Z** | Dibujar una zona de cobre |
+| **B** | Rellenar todas las zonas |
+| **Supr** | Borrar lo seleccionado |
 
-## 6. Verificar
+La capa activa se cambia en el panel de capas o con **Re Pág** y **Av Pág**.
 
-Ejecute *Inspect → Design Rules Checker* con las opciones de rellenar zonas y de comparar con el esquemático.
+### 6.2 Primero la potencia, con zonas
 
-| Resultado | Debe ser | En el ejemplo |
+Las conexiones que llevan mucha corriente se hacen con **zonas**, no con pistas. La Guía 2 explica por qué.
+
+1. Presione **Ctrl+Shift+Z** y haga clic donde empieza la zona.
+2. En la ventana que aparece, elija la **red**, por ejemplo `GNDPWR`, y la **capa**.
+3. En *Pad connections* (*Conexión de pads*) elija **Solid** (*Sólida*) para las zonas de potencia.
+4. Dibuje el contorno con clics y doble clic para cerrar.
+5. Presione **B**. La zona se llena y rodea sola los pads que no son de su red.
+
+Si dos zonas se cruzan, gana la de mayor **prioridad**, un número que se pone en la misma ventana.
+
+> **Error común:** dos zonas de la misma red en capas distintas **no quedan unidas solas**. Necesitan vías entre ellas. En una versión anterior de esta placa, la salida OUT A quedó desconectada por esto.
+
+### 6.3 Después las señales
+
+- **Compuertas:** pistas cortas de 0,5 mm, desde la resistencia hasta el MOSFET.
+- **Lógica:** al final, sin cruzar al lado de potencia.
+
+### 6.4 Vías de cosido
+
+Agregue vías de la misma red repartidas por los planos de tierra. Unen las tierras de las distintas capas. El ejemplo tiene 51 en `GNDPWR` y 67 en `GND`.
+
+## 7. Paso 5: revisar
+
+### 7.1 El DRC
+
+Use *Inspect → Design Rules Checker* (*Inspeccionar → Comprobador de reglas de diseño*), marque *Refill all zones* y *Test for parity between PCB and schematic*, y presione *Run DRC*.
+
+| Pestaña | Qué revisa | Debe quedar |
 |---|---|---|
-| Violations | 0 | 0 |
-| Unconnected items | 0 | 0 |
-| Schematic parity | 0, o avisos explicados | 6 avisos |
+| Violations | Distancias y anchos | 0 |
+| Unconnected items | Conexiones que faltan | 0 |
+| Schematic parity | Diferencias con el esquemático | 0, o avisos explicados |
 
-Los 6 avisos del ejemplo son inofensivos: los pines 12 y 13 del UCC21520 no existen en el módulo, y el texto de valor de C1 y C2 es distinto.
+Haga clic en cada problema y KiCad lo señala en la placa. En el ejemplo quedan 6 avisos de paridad inofensivos: dos pines del driver que no existen en el módulo y el texto de dos condensadores.
 
-**Revisión manual**, porque el DRC no detecta errores de diseño:
+### 7.2 Revisión a mano
 
-- [ ] El orden G-D-S coincide con la hoja de datos del MOSFET.
-- [ ] La polaridad de diodos, electrolíticos y conectores está en la serigrafía.
+El DRC no sabe si una huella está mal medida. Revise usted:
+
+- [ ] El orden de las patas del MOSFET (G, D, S) coincide con su hoja de datos.
+- [ ] Diodos, electrolíticos y conectores tienen la polaridad marcada en la serigrafía.
 - [ ] Midió los módulos UCC21520 y las filas de pines coinciden con la huella.
-- [ ] Imprimió la placa a escala 1:1 y probó los componentes sobre el papel.
-- [ ] Cada conector indica su tensión y hay una advertencia de alto voltaje.
+- [ ] Imprimió la placa en papel a tamaño real (*File → Print*, escala 1:1) y puso los componentes encima.
+- [ ] Cada conector dice su tensión y hay una advertencia de alto voltaje.
 - [ ] Otra persona revisó el diseño.
 
-## 7. Generar los archivos de fabricación
+## 8. Paso 6: generar los archivos para la fábrica
 
-El repositorio ya incluye los del ejemplo en `hardware/fabricacion/Inversor_gerbers.zip`. Si cambia algo, genérelos de nuevo:
+El repositorio ya trae los del ejemplo en `hardware/fabricacion/Inversor_gerbers.zip`. Si cambió algo, genérelos así:
 
-1. Vaya a *File → Plot*, formato **Gerber**.
-2. Seleccione las 4 capas de cobre, `F/B.Mask`, `F/B.Silkscreen`, `F/B.Paste` y `Edge.Cuts`.
-3. Active *Check zone fills before plotting* y *Subtract soldermask from silkscreen*. Presione **Plot**.
-4. Presione **Generate Drill Files**: formato Excellon, en milímetros.
-5. Abra los archivos en **GerbView** y revise cada capa.
-6. Comprima todo en un `.zip`.
+1. *File → Plot* (*Archivo → Trazar*). Formato: **Gerber**.
+2. Marque estas capas: `F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`, `F.Mask`, `B.Mask`, `F.Silkscreen`, `B.Silkscreen`, `F.Paste`, `B.Paste` y `Edge.Cuts`.
+3. Marque *Check zone fills before plotting* (*Comprobar el relleno de zonas antes de trazar*).
+4. Presione **Plot** (*Trazar*).
+5. Presione **Generate Drill Files** (*Generar archivos de taladro*), formato Excellon, y luego **Generate**.
+6. Comprima todos los archivos generados en un `.zip`.
 
-| Archivo | Contenido |
-|---|---|
-| `.gtl`, `.g1`, `.g2`, `.gbl` | Cobre: superior, interna 1, interna 2, inferior |
-| `.gts`, `.gbs` | Máscara antisoldante |
-| `.gto`, `.gbo` | Serigrafía |
-| `.gtp`, `.gbp` | Pasta (solo para esténcil) |
-| `.gm1` | Contorno |
-| `-PTH.drl`, `-NPTH.drl` | Taladros metalizados y sin metalizar |
+> **No olvide las capas internas** (`In1.Cu` e `In2.Cu`). Sin ellas, la fábrica hace una placa de 2 capas o rechaza el pedido.
 
-> **No olvide** las dos capas internas. En este proyecto se llaman `GND` (In1) y `PWR` (In2).
+Para revisar el resultado, abra los archivos en **GerbView**, desde el gestor de proyectos de KiCad.
 
-## 8. Pedir la placa en JLCPCB
+## 9. Paso 7: pedir la placa en JLCPCB
 
-Suba el `.zip` en jlcpcb.com y elija estas opciones. Los nombres pueden variar un poco en la página.
+1. Entre a jlcpcb.com, cree una cuenta y presione *Order now*.
+2. Suba el `.zip`. La página muestra la placa y detecta el tamaño.
+3. Elija estas opciones:
 
-| Opción | Valor | Motivo |
+| Opción | Qué elegir | Qué significa |
 |---|---|---|
-| Base material | FR-4 | Estándar |
-| Layers | **4** | Debe coincidir con los Gerber |
-| Dimensions | 92 × 78 mm | Verifique que la detecte bien |
-| PCB Qty | 5 | Suele ser el mínimo |
-| Thickness | 1.6 mm | La del apilado |
-| Outer copper weight | **1 oz** | Es la del diseño; con 2 oz cambian los mínimos |
-| Inner copper weight | **0.5 oz** | Es la del diseño |
-| Stackup | **JLC04161H-7628** | El configurado en KiCad |
-| Impedance control | No | No hay señales de alta velocidad |
-| Surface finish | LeadFree HASL | Sin plomo y económico |
-| Via covering | Tented | Vías cubiertas con máscara |
-| Mark on PCB | Order number (specify position) | La fábrica usa el texto `JLCJLCJLCJLC` |
-| PCB Assembly | No | Se suelda a mano |
+| Layers | **4** | Número de capas de cobre |
+| Dimensions | 92 × 78 mm | Lo detecta solo; verifíquelo |
+| PCB Qty | 5 | Cantidad; 5 suele ser el mínimo |
+| Thickness | 1.6 mm | Grosor de la placa |
+| Outer copper weight | **1 oz** | Grosor del cobre de afuera |
+| Inner copper weight | **0.5 oz** | Grosor del cobre de adentro |
+| Stackup | **JLC04161H-7628** | El apilado configurado en KiCad |
+| Surface finish | LeadFree HASL | Acabado de los pads, sin plomo |
+| Mark on PCB | Order number (specify position) | La fábrica pone su número donde dice `JLCJLCJLCJLC` |
+| PCB Assembly | No | Los componentes se sueldan a mano |
 
-Antes de pagar:
+Deje lo demás como viene. Antes de pagar:
 
-1. Revise **cada capa** en el visor de Gerber de la página. Las internas no deben aparecer en blanco ni invertidas.
-2. Pida la revisión del archivo de producción (*Confirm production file*) si es su primera placa.
-3. Compare los envíos. Suele costar más el envío que la placa, así que conviene juntar los pedidos del grupo.
+- Mire **cada capa** en el visor de la página. Las dos internas deben verse con cobre.
+- Si es su primera placa, pida la revisión del archivo (*Confirm production file*).
+- Compare los envíos: a veces cuesta más el envío que la placa. Conviene juntar los pedidos de varios grupos.
 
-### Importación a Colombia
+### Impuestos en Colombia
 
-Cuente con el **19 % de IVA desde el primer dólar** para envíos que vienen de China. La exención hasta 200 USD depende de tener un tratado que la incluya. Para el arancel, la regla general encontrada es que se cobra por encima de 200 USD, pero las fuentes consultadas no coinciden del todo. Esto se consultó en diciembre de 2026 y hay proyectos de ley en trámite: **confirme con la DIAN o la transportadora**. No divida un pedido para evitar impuestos, porque es sancionable.
+Cuente con el **19 % de IVA desde el primer dólar** para paquetes que vienen de China. Las reglas cambian y las fuentes consultadas en diciembre de 2026 no coinciden en todo: **confirme con la DIAN o con la transportadora**.
 
-Para el semestre, **pida la placa al menos 4 o 5 semanas antes** de necesitarla. Es un margen de planeación, no un plazo del fabricante.
+**Pida la placa con 4 o 5 semanas de margen** antes de necesitarla.
 
-## 9. Comprar y soldar
+## 10. Paso 8: comprar y soldar
 
-La lista de compra está en `hardware/fabricacion/Inversor_BOM.csv`. Tenga en cuenta:
+La lista de componentes está en `hardware/fabricacion/Inversor_BOM.csv`. Tenga en cuenta:
 
-- **Driver:** pida `UCC21520ADWR`. TI marca el `UCC21520ADW` como obsoleto; es el mismo integrado en otro empaque de venta.
-- **Módulo:** la huella es para el módulo adaptador de la UdeA, no para el integrado suelto, y quedó más grande que el módulo real. Mídalo antes de fabricar.
-- **C5, C6, C9 y C10:** no los compre ni los monte. Aparecen en el BOM, pero la placa probada no los lleva.
-- **C1 y C2:** 47 µF, 63 V. El BOM no muestra la tensión.
-- **D1 y D2:** prefiera `UF4007` en lugar de `1N4007`. Usa la misma huella.
+- **Driver:** pida `UCC21520ADWR`.
+- **Módulo:** la huella es para el módulo adaptador de la UdeA, no para el integrado suelto.
+- **C1 y C2:** 47 µF, 63 V.
+- **C5, C6, C9 y C10:** no los compre ni los monte. Aparecen en la lista, pero la placa que funcionó no los lleva.
 
-Orden de soldadura, de menor a mayor altura:
+Suelde de lo más bajo a lo más alto:
 
-1. SMD de la cara inferior: solo **C7 y C8**. Deje vacíos C5, C6, C9 y C10 (sección 6.1 de la Guía 2).
+1. Condensadores SMD de la cara inferior: solo **C7 y C8**.
 2. Resistencias y diodos.
 3. Regletas y borneras.
-4. Electrolíticos y poliéster.
+4. Condensadores electrolíticos y de poliéster.
 5. MOSFET, con sus disipadores.
 
-> Todas las zonas tienen conexión sólida, así que los planos absorben mucho calor. Use un cautín de 60 W o más, punta ancha y, si puede, precalentamiento.
+> Las zonas de cobre grandes absorben mucho calor y cuesta soldar en ellas. Use un cautín de 60 W o más y punta ancha.
 
-## 10. Primer encendido
+## 11. Paso 9: encender por primera vez
 
-> **Seguridad.** Con 60 V DC y varios amperios hay riesgo de choque, quemaduras y proyección de partículas. Use gafas, trabaje acompañado y descargue C3 y C4 antes de tocar la placa.
+> **Seguridad.** 60 V DC con varios amperios pueden causar choques y quemaduras. Use gafas, trabaje acompañado y descargue los condensadores antes de tocar la placa.
 
-> **Osciloscopio.** La pinza de tierra está unida a la tierra de la red. **Nunca** la conecte a OUT A u OUT B: puede crear un cortocircuito. Para las compuertas altas y la salida use sonda diferencial. Tampoco conecte a la vez una pinza a `GND` y otra a `GNDPWR`, porque une los dos dominios.
+> **Osciloscopio.** La pinza negra está conectada a la tierra de la red eléctrica. **Nunca** la ponga en OUT A ni en OUT B: puede causar un cortocircuito.
 
-1. **Sin energía.** Mida que no haya corto entre +60V y GNDPWR, +12V y GNDPWR, ni +5V y GND. Entre GND y GNDPWR no debe haber continuidad.
+Use fuentes con **límite de corriente** y encienda por partes:
+
+1. **Sin energía:** con el multímetro, compruebe que no haya corto entre `+60V` y `GNDPWR`, entre `+12V` y `GNDPWR`, ni entre `+5V` y `GND`.
 2. **Solo 5 V**, con límite de 100 mA.
-3. **Agregue 12 V**, con límite de 200 mA y sin bus.
-4. **Compuertas bajas.** Aplique S1 y S2, y mida `g2` y `g3` respecto a GNDPWR. Deben ir de 0 a 12 V.
-5. **Tiempo muerto.** Compruebe que los dos MOSFET de una rama nunca conducen a la vez. Mida `g1` contra `ms1` y `g2` contra `GNDPWR` con sondas diferenciales.
-6. **Bus a 12 V**, con límite de 200 mA y carga resistiva de unos 100 Ω.
-7. **Suba por etapas:** 12, 24, 36, 48 y 60 V. Revise corriente y temperatura en cada una.
-8. **Al final, la carga inductiva**, con un electrolítico externo en el bus (sección 6.4 de la Guía 2).
+3. **Agregue 12 V**, con límite de 200 mA.
+4. **Conecte el control** y mire en el osciloscopio que las compuertas bajas cambien entre 0 y 12 V.
+5. **Bus a 12 V**, con límite de 200 mA y una resistencia de carga.
+6. **Suba despacio**: 12, 24, 36, 48 y 60 V. En cada paso revise corriente y temperatura.
 
-Para apagar, siga el orden inverso: primero el bus de 60 V, luego 12 V y por último la lógica.
+Para apagar, siga el orden inverso: primero el bus, luego 12 V y por último 5 V.
 
-| Síntoma | Causa probable |
+| Si pasa esto | Revise |
 |---|---|
-| La fuente del bus entra en límite de corriente | Tiempo muerto insuficiente o MOSFET en corto |
-| No hay señal en las compuertas altas | El bootstrap no carga: el MOSFET bajo de esa rama debe conducir primero |
-| No hay señal en ninguna compuerta | Falta 5 V o 12 V, o S1 y S2 están altas a la vez |
-| La salida cae a baja frecuencia | C1 o C2 se descargan durante el semiciclo |
-| Un MOSFET se calienta más que los demás | Disipador flojo o compuerta con conmutación lenta |
-
-## 11. Adaptarla a otro proyecto
-
-| Si cambia… | Revise… |
-|---|---|
-| Más de 5 A | Plano de +60V (es el límite), vías de `ms1`, borneras y disipadores |
-| Más de 60 V | MOSFET, C3 y C4, separación de 0,6 mm y barrera |
-| Otra frecuencia de conmutación | Pérdidas en los MOSFET, bootstrap (C1 y C2) y diodos D1 y D2 |
-| Otro MOSFET | Orden de pines, carga de compuerta y tiempo muerto |
-| Conexión a la red eléctrica | **No use esta placa.** Requiere otro diseño de aislamiento |
+| La fuente del bus llega al límite de corriente | Que no conduzcan a la vez los dos MOSFET de una rama |
+| No hay señal en ninguna compuerta | Que lleguen 5 V y 12 V, y que S1 y S2 no estén altas al mismo tiempo |
+| No hay señal en las compuertas altas | El MOSFET bajo de esa rama debe encender primero para cargar el condensador de arranque |
+| Un MOSFET se calienta más que los otros | El disipador, o que su compuerta reciba bien la señal |
 
 ## Fuentes
 
