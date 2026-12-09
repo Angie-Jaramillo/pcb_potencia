@@ -50,4 +50,4 @@ uv run --no-project --with markdown --with weasyprint --with ziamath \
 
 ## Créditos
 
-Inversor: Angie Paola Jaramillo Ortega, Mario Estrada y Pedro Lopez, con Julian Sanchez en el diseño de la PCB. Universidad de Antioquia, 2026.
+Proyecto del curso Electrónica de Potencia, Universidad de Antioquia, 2026. Grupo: Angie Paola Jaramillo Ortega, Mario Estrada y Pedro Lopez.
