@@ -327,7 +327,7 @@ Suelde de lo más bajo a lo más alto:
 
 ![Diagrama de conexiones](figuras/conexiones.svg)
 
-*Figura 6. Cómo se conecta todo. A la izquierda el control, arriba las fuentes y a la derecha la salida a dos transformadores en paralelo.*
+*Figura 6. Cómo se conecta todo. A la izquierda el control, arriba las fuentes y a la derecha dos transformadores, cada uno con su carga.*
 
 ### 11.1 Los conectores de la placa
 
@@ -394,7 +394,7 @@ Para apagar, siga el orden inverso: primero el bus, luego 12 V y por último 5 V
 
 Con un transformador de 110 V a 12 V conectado **al revés**, el inversor puede alimentar aparatos de 110 V AC: los 12 V entran por el lado de baja y salen unos 110 V por el lado de alta.
 
-Para tener más potencia se usan **dos transformadores iguales en paralelo**, como en la figura 6: los dos lados de 12 V van juntos a J3 y los dos lados de 110 V van juntos a la carga. Así cada transformador lleva la mitad de la corriente.
+Para tener más potencia se usan **dos transformadores**, como en la figura 6: los dos lados de 12 V van en paralelo a J3 y cada lado de 110 V alimenta **su propia carga**.
 
 > **Peligro.** El lado de 110 V es tan peligroso como un tomacorriente. No lo toque con la placa encendida, use cables con aislamiento y conecte la carga **antes** de encender.
 
@@ -413,37 +413,32 @@ $$V_{salida} \approx \frac{0.9 \cdot V_{bus}}{\sqrt{2}} \approx 0.64 \cdot V_{bu
 
 > **No ponga el bus a 60 V con el transformador.** Para obtener 110 V basta con unos 19 V. Con 60 V, el lado de alta llega a unos 350 V.
 
-La tabla supone transformadores de relación exacta 110:12. Dos transformadores en paralelo dan el mismo voltaje que uno solo. Los transformadores reales dan un poco más sin carga, así que suba el bus de a poco y mida.
+La tabla supone transformadores de relación exacta 110:12. Con dos transformadores, cada carga recibe el mismo voltaje que con uno solo. Los transformadores reales dan un poco más sin carga, así que suba el bus de a poco y mida.
 
 ### 13.2 Pasos
 
 1. **Sin transformador.** Conecte una resistencia de carga en J3 y encienda como en el paso 10, con el bus en 10 V. Revise que la corriente de la fuente sea estable y que ningún transistor se caliente.
 2. **Pruebe cada transformador solo**, por el lado de 12 V y sin nada en el lado de 110 V. Bus en 5 V. Mida los dos lados y divida: esa es la relación real. Los dos transformadores deben dar casi lo mismo.
-3. **Ponga los transformadores en paralelo** siguiendo la sección 13.3. Hágalo con el bus apagado.
-4. **Conecte la carga** de 110 V. Empiece con algo pequeño, como un bombillo incandescente de 25 W.
+3. **Conecte los dos transformadores** como dice la sección 13.3, con el bus apagado.
+4. **Conecte una carga a cada transformador.** Empiece con algo pequeño, como un bombillo incandescente de 25 W.
 5. **Suba el bus despacio** hasta que el lado de alta marque 110 V. Anote el voltaje del bus, la corriente de la fuente y la temperatura de los transistores.
 
 > **Mida con el multímetro, no con el osciloscopio,** entre OUT A y OUT B y en el lado de 110 V. La pinza negra del osciloscopio va a la tierra del enchufe y haría un cortocircuito. Para ver la forma de onda se necesita una punta diferencial.
 
-### 13.3 Cómo poner dos transformadores en paralelo
+### 13.3 Cómo conectar los dos transformadores
 
-1. **Use dos transformadores iguales:** misma marca, mismo modelo y mismo voltaje. Si uno da más voltaje que el otro, circula corriente entre ellos aunque no haya carga, y se calientan.
-2. **Una los lados de 12 V:** un cable de cada transformador a OUT A y el otro a OUT B.
-3. **Encuentre la fase correcta del lado de 110 V.** Una solo **un** cable de 110 V del transformador 1 con **un** cable de 110 V del transformador 2. Encienda con el bus en 5 V y mida con el multímetro en AC entre los dos cables de 110 V que quedaron sueltos:
-   - **Cerca de 0 V:** la fase es correcta. Apague y una esos dos cables.
-   - **El doble del voltaje de un transformador:** están al revés. Apague, intercambie los dos cables de 110 V de **uno** de los transformadores y repita la medida.
-4. **Marque los cables** de cada transformador para no confundirlos después. En la figura 6, los puntos (•) marcan los extremos que van juntos.
-
-> **Si une los lados de 110 V al revés,** los dos transformadores quedan en cortocircuito entre sí: la fuente del bus llega al límite de corriente y los transformadores se calientan. Por eso esa prueba se hace con el bus en 5 V.
+1. **Lado de 12 V:** un cable de cada transformador a OUT A y el otro a OUT B. Así los dos quedan en paralelo.
+2. **Lado de 110 V:** cada transformador va a **su propia carga**. Los lados de 110 V no se unen entre sí.
+3. **Use transformadores iguales,** para que las dos cargas reciban el mismo voltaje.
 
 ### 13.4 Cuánta carga aguanta
 
 Por el lado de 12 V pasa mucha más corriente que por el de 110 V. Por ejemplo, un bombillo de 25 W pide unos 0,23 A a 110 V, pero **unos 2,1 A** a 12 V, más las pérdidas del transformador.
 
-- **Los transformadores:** cada uno tiene un límite, su potencia en VA, que viene en la etiqueta. Con dos iguales en paralelo, el límite es la suma: dos de 30 VA aguantan unos 60 VA.
-- **La placa:** aguanta hasta 5 A en el lado de 12 V, con o sin transformadores en paralelo. Eso son unos **50 W** en el lado de 110 V.
+- **Cada transformador:** tiene un límite, su potencia en VA, que viene en la etiqueta. La carga de cada uno no debe pasarlo.
+- **La placa:** por J3 pasa la corriente de los dos transformadores juntos y aguanta hasta 5 A. Eso son unos **50 W** sumando las dos cargas.
 
-La potencia máxima es la menor de las dos. Poner transformadores en paralelo sirve cuando uno solo no alcanza para lo que puede dar la placa; no sube los 5 A de la placa.
+Usar dos transformadores sirve cuando uno solo no alcanza para lo que puede dar la placa; no sube los 5 A de la placa.
 
 ## Fuentes
 
