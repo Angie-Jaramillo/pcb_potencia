@@ -9,3 +9,4 @@ _autosave-*
 __pycache__/
 # Los Gerbers sueltos van dentro del .zip
 hardware/fabricacion/gerbers/
+firmware/build/

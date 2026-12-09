@@ -10,6 +10,9 @@ Material para diseñar y fabricar una PCB de potencia en KiCad. El ejemplo es un
 |---|---|---|
 | 1. De KiCad a la fábrica | [PDF](guias/pdf/01_Fabricar_PCB_4_capas.pdf) | [MD](guias/01_Fabricar_PCB_4_capas.md) |
 | 2. Decisiones de diseño del puente H | [PDF](guias/pdf/02_Decisiones_de_diseno.pdf) | [MD](guias/02_Decisiones_de_diseno.md) |
+| 3. Laboratorio: diseñar, armar y probar | [PDF](guias/pdf/03_Laboratorio.pdf) | [MD](guias/03_Laboratorio.md) |
+
+Para presentar el proyecto en clase: [diapositivas en PDF](presentacion/PCB_de_potencia_4_capas.pdf).
 
 > **Antes de fabricar el inversor tal como está**, lea la sección 6 de la Guía 2. Incluye cambios recomendados en el tiempo muerto y el desacople. **No monte C5, C6, C9 ni C10**: la placa probada no los lleva.
 
@@ -21,6 +24,8 @@ Material para diseñar y fabricar una PCB de potencia en KiCad. El ejemplo es un
 | `hardware/Inversor_esquematico.pdf` | Esquemático |
 | `hardware/fabricacion/Inversor_gerbers.zip` | Gerbers y taladros para JLCPCB |
 | `hardware/fabricacion/Inversor_BOM.csv` | Lista de componentes |
+| `firmware/Modulacion.c` | SPWM bipolar para Raspberry Pi Pico (20 kHz, 60 Hz) |
+| `presentacion/` | Diapositivas |
 | `herramientas/md2pdf.py` | Convierte las guías a PDF |
 
 ## Regenerar los PDF
